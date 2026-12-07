@@ -1,7 +1,9 @@
 import { CircleCheck } from "lucide-react-native";
-import { Text, View } from "react-native";
+import { useSQLiteContext } from "expo-sqlite";
+import { Platform, Text, View } from "react-native";
 
 import { Button } from "@/components/ui/Button";
+import { APP_EVENT_KEYS, trackAppEvent } from "@/services/event-tracking.service";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { nextSteps } from "../onboarding.data";
@@ -13,6 +15,16 @@ type StoreIntroStepProps = Pick<OnboardingStepProps, "onAdvance">;
 export default function StoreIntroStep({ onAdvance }: StoreIntroStepProps) {
   const { colors } = useTheme();
   const styles = useOnboardingStyles();
+  const db = useSQLiteContext();
+
+  // Closing the app is only possible on Android; elsewhere just move on.
+  const maybeLater = () => {
+    if (Platform.OS !== "android") {
+      onAdvance();
+      return;
+    }
+    void trackAppEvent(db, APP_EVENT_KEYS.exitRequested, { source: "onboarding_maybe_later" });
+  };
 
   return (
     <>
@@ -35,7 +47,7 @@ export default function StoreIntroStep({ onAdvance }: StoreIntroStepProps) {
           ))}
         </View>
         <Button title="Create Your First Store" size="lg" onPress={onAdvance} style={styles.action} />
-        <Button title="Maybe Later" size="lg" variant="secondary" onPress={onAdvance} style={styles.action} />
+        <Button title="Maybe Later" size="lg" variant="secondary" onPress={maybeLater} style={styles.action} />
       </View>
     </>
   );

@@ -2,9 +2,10 @@ import { Suspense, useEffect, useState } from "react";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import { SQLiteProvider } from "expo-sqlite";
-import { Platform, Text, View } from "react-native";
+import { BackHandler, Platform, Text, View } from "react-native";
 
 import { migrate } from "@/database/migrate";
+import { addAppEventListener, APP_EVENT_KEYS } from "@/services/event-tracking.service";
 import { colors as defaultColors, ThemeProvider, typography } from "@/theme";
 import { appFonts } from "@/theme/fonts";
 import { useTheme } from "@/theme/ThemeProvider";
@@ -74,6 +75,13 @@ export default function RootLayout() {
 
 function RootContent() {
   const { colors } = useTheme();
+
+  // Android only: iOS does not allow apps to close themselves.
+  useEffect(
+    () => addAppEventListener(APP_EVENT_KEYS.exitRequested, () => BackHandler.exitApp()),
+    [],
+  );
+
   return (
     <Stack screenOptions={{
       headerShown: false,
