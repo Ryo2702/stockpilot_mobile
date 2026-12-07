@@ -61,6 +61,7 @@ describe("owner store service", () => {
         code: "MAIN-01",
         storeType: "other",
         customStoreType: "Boutique",
+        customStoreTypeImage: "apparel",
         currencyMode: "custom",
         currencyCode: "PHP",
         customCurrencyName: "Credits",
@@ -79,7 +80,7 @@ describe("owner store service", () => {
       expect(
         database
           .prepare(
-            `SELECT code, store_type, custom_store_type, currency_mode, currency_code,
+            `SELECT code, store_type, custom_store_type, custom_store_type_image, currency_mode, currency_code,
               custom_currency_name, custom_currency_symbol, currency_decimal_places,
               address_line_1, address_line_2, barangay, city, province_state, postal_code,
               country_code, status
@@ -90,6 +91,7 @@ describe("owner store service", () => {
         code: "MAIN-01",
         store_type: "other",
         custom_store_type: "Boutique",
+        custom_store_type_image: "apparel",
         currency_mode: "custom",
         currency_code: null,
         custom_currency_name: "Credits",
@@ -104,6 +106,7 @@ describe("owner store service", () => {
         country_code: "PH",
         status: "active",
       });
+      expect((await getOwnerStores(db))[0]?.customStoreTypeImage).toBe("apparel");
     } finally {
       database.close();
     }

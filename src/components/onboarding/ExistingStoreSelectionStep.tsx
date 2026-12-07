@@ -23,7 +23,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import useStoreSelector from "@/components/store/store-selector/hooks/useStoreSelector";
 import StoreSelectorModal from "@/components/store/store-selector/partials/StoreSelectorModal";
-import { storeTypeOptions } from "@/components/store/store.data";
+import { getStoreTypeImage } from "@/components/store/store.data";
 import { Button } from "@/components/ui/Button";
 import { importInventoryCsv } from "@/services/inventory";
 import {
@@ -317,9 +317,7 @@ export default function ExistingStoreSelectionStep({
                   >
                     {page.map((store) => {
                       const selected = sameStore(store, selectedStore);
-                      const storeTypeImage = storeTypeOptions.find(
-                        (option) => option.value === store.storeType,
-                      )?.image ?? storeTypeOptions[0].image;
+                      const storeTypeImage = getStoreTypeImage(store.storeType, store.customStoreTypeImage);
                       const switching = switchingStoreId === store.storeId;
                       return (
                         <Pressable

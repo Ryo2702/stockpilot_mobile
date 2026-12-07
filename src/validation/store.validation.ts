@@ -54,6 +54,10 @@ export const storeSchema = z
     code: optionalText(30),
     storeType: z.enum(storeTypeValues).default("retail"),
     customStoreType: optionalText(50),
+    customStoreTypeImage: z.preprocess(
+      (value) => (value === "" || value === null ? undefined : value),
+      z.enum(storeTypeValues).optional(),
+    ),
     currencyMode: z.enum(currencyModeValues).default("iso"),
     currencyCode: optionalUppercase(/^[A-Z]{3}$/, "Use a 3-letter currency code.").default("PHP"),
     customCurrencyName: optionalText(50),

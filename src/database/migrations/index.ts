@@ -10,6 +10,7 @@ import { storeTypesMigration } from "./009_store_types";
 import { productCostPriceMigration } from "./010_product_cost_price";
 import { posTransactionsMigration } from "./011_pos_transactions";
 import { appEventsMigration } from "./012_app_events";
+import { customStoreTypeImageMigration } from "./013_custom_store_type_image";
 
 export const migrations = [
   initialMigration,
@@ -24,4 +25,5 @@ export const migrations = [
   productCostPriceMigration,
   posTransactionsMigration,
   appEventsMigration,
+  customStoreTypeImageMigration,
 ];

@@ -8,6 +8,7 @@ CREATE TABLE ${tableName === "stores" ? "IF NOT EXISTS " : ""}${tableName} (
   store_type TEXT NOT NULL DEFAULT 'retail'
     CHECK (store_type IN ('retail', 'grocery', 'mini_store', 'convenience', 'cafe_shop', 'motor_shop', 'pharmacy', 'hardware', 'apparel', 'electronics', 'food_beverage', 'wholesale', 'warehouse', 'other')),
   custom_store_type TEXT NULL,
+  custom_store_type_image TEXT NULL,
   currency_mode TEXT NOT NULL DEFAULT 'iso'
     CHECK (currency_mode IN ('iso', 'custom')),
   currency_code TEXT NULL DEFAULT 'PHP',

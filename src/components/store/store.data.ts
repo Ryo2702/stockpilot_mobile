@@ -10,6 +10,7 @@ export const initialStoreForm: StoreForm = {
   code: "",
   storeType: "retail",
   customStoreType: "",
+  customStoreTypeImage: undefined,
   currencyMode: "iso",
   currencyCode: "PHP",
   customCurrencyName: "",
@@ -31,6 +32,7 @@ export function toStoreForm(store: OwnerStoreDetails): StoreForm {
     code: store.code ?? "",
     storeType: store.storeType,
     customStoreType: store.customStoreType ?? "",
+    customStoreTypeImage: store.customStoreTypeImage,
     currencyMode: store.currencyMode,
     currencyCode: store.currencyCode ?? "",
     customCurrencyName: store.customCurrencyName ?? "",
@@ -67,6 +69,12 @@ export const storeTypeOptions: Array<{
   { value: "warehouse", label: "Warehouse", image: require("../../../assets/images/stockpilot/store-types/13_warehouse.png") },
   { value: "other", label: "Add your own", image: require("../../../assets/images/stockpilot/store-types/14_other.png") },
 ];
+
+/** Picture for a store type; custom ("other") stores may borrow any store type's picture. */
+export function getStoreTypeImage(storeType?: string | null, customStoreTypeImage?: string | null) {
+  const pictureKey = storeType === "other" && customStoreTypeImage ? customStoreTypeImage : storeType;
+  return (storeTypeOptions.find((option) => option.value === pictureKey) ?? storeTypeOptions[0]).image;
+}
 
 export const currencyModeOptions: Array<{
   value: NonNullable<StoreForm["currencyMode"]>;

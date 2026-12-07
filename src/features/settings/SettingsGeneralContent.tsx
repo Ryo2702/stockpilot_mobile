@@ -28,6 +28,7 @@ import {
   storeTypeOptions,
 } from "@/components/store/store.data";
 import StoreSelector from "@/components/store/StoreSelector";
+import { StoreTypePicturePicker } from "@/components/store/partials/StoreTypePicturePicker";
 import { Button } from "@/components/ui/Button";
 import { legalPages } from "@/data/legal.data";
 import { spacing } from "@/theme";
@@ -350,7 +351,7 @@ export function StoreTypeContent({ settings }: SettingsProps) {
   return (
     <View style={styles.form}>
       <Text style={styles.infoText}>
-        Pick the type that fits your store, or choose \"Add your own\" to name it yourself.
+        Pick the type that fits your store, or choose "Add your own" to name it and pick its picture.
       </Text>
       <SettingsGroup label="Store Type">
         {storeTypeOptions.map((option) => (
@@ -390,13 +391,19 @@ export function StoreTypeContent({ settings }: SettingsProps) {
         ))}
       </SettingsGroup>
       {storeForm.storeType === "other" ? (
-        <Field
-          label="Store type name"
-          placeholder="e.g. Bakery, Sari-sari store, Pet shop"
-          value={storeForm.customStoreType ?? ""}
-          onChangeText={(value) => updateStoreField("customStoreType", value)}
-          error={storeErrors.customStoreType}
-        />
+        <>
+          <Field
+            label="Store type name"
+            placeholder="e.g. Bakery, Sari-sari store, Pet shop"
+            value={storeForm.customStoreType ?? ""}
+            onChangeText={(value) => updateStoreField("customStoreType", value)}
+            error={storeErrors.customStoreType}
+          />
+          <StoreTypePicturePicker
+            value={storeForm.customStoreTypeImage}
+            onChange={(value) => updateStoreField("customStoreTypeImage", value)}
+          />
+        </>
       ) : null}
       {formError ? (
         <Text accessibilityRole="alert" style={styles.error}>

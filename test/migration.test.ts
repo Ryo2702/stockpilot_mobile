@@ -64,6 +64,7 @@ describe("database migration", () => {
         { version: 10 },
         { version: 11 },
         { version: 12 },
+        { version: 13 },
       ]);
       expect(database.first<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'products'")).toEqual({ name: "products" });
       expect(database.first<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'catalogs'")).toBeUndefined();
@@ -118,6 +119,7 @@ describe("database migration", () => {
         { version: 10 },
         { version: 11 },
         { version: 12 },
+        { version: 13 },
       ]);
     } finally {
       database.close();
@@ -202,7 +204,7 @@ describe("database migration", () => {
       expect(database.first<{ product_id: string }>("SELECT product_id FROM stock_movements")).toEqual({
         product_id: "product-1",
       });
-      expect(database.all<{ version: number }>("SELECT version FROM schema_migrations ORDER BY version")).toHaveLength(12);
+      expect(database.all<{ version: number }>("SELECT version FROM schema_migrations ORDER BY version")).toHaveLength(13);
       expect(database.all("PRAGMA foreign_key_check")).toHaveLength(0);
     } finally {
       database.close();

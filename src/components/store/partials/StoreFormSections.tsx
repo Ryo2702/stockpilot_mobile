@@ -16,6 +16,7 @@ import { useTheme } from "@/theme/ThemeProvider";
 import {
   currencyModeOptions,
   decimalPlaceOptions,
+  getStoreTypeImage,
   storeTypeOptions,
 } from "../store.data";
 import type { StoreFormFieldsProps } from "./store-form-fields.types";
@@ -27,6 +28,7 @@ import {
   CurrencyDropdown,
   TextField,
 } from "./StoreFormControls";
+import { StoreTypePicturePicker } from "./StoreTypePicturePicker";
 import { useOnboardingStyles } from "../../onboarding/onboarding.styles";
 
 function SectionHeading({
@@ -124,7 +126,12 @@ export function StoreTypeSection({
                 pressed && styles.choicePressed,
               ]}
             >
-              <Image accessible={false} source={image} resizeMode="contain" style={styles.compactStoreTypeImage} />
+              <Image
+                accessible={false}
+                source={value === "other" ? getStoreTypeImage(value, storeForm.customStoreTypeImage) : image}
+                resizeMode="contain"
+                style={styles.compactStoreTypeImage}
+              />
               <Text numberOfLines={2} style={[styles.compactStoreTypeLabel, selected && styles.compactStoreTypeLabelSelected]}>
                 {value === "other" && selected && storeForm.customStoreType?.trim()
                   ? storeForm.customStoreType.trim()
@@ -140,16 +147,22 @@ export function StoreTypeSection({
         })}
       </ScrollView>
       {storeForm.storeType === "other" ? (
-        <TextField
-          accessibilityLabel="Store type name"
-          autoCapitalize="words"
-          autoCorrect={false}
-          error={storeErrors.customStoreType}
-          label="Store type name"
-          onChangeText={(value) => onStoreFieldChange("customStoreType", value)}
-          placeholder="e.g. Bakery, Sari-sari store, Pet shop"
-          value={storeForm.customStoreType ?? ""}
-        />
+        <>
+          <TextField
+            accessibilityLabel="Store type name"
+            autoCapitalize="words"
+            autoCorrect={false}
+            error={storeErrors.customStoreType}
+            label="Store type name"
+            onChangeText={(value) => onStoreFieldChange("customStoreType", value)}
+            placeholder="e.g. Bakery, Sari-sari store, Pet shop"
+            value={storeForm.customStoreType ?? ""}
+          />
+          <StoreTypePicturePicker
+            value={storeForm.customStoreTypeImage}
+            onChange={(value) => onStoreFieldChange("customStoreTypeImage", value)}
+          />
+        </>
       ) : null}
     </View>
   );

@@ -165,6 +165,7 @@ export default function HomeScreen() {
       storeId: details.storeId,
       storeName: details.name,
       storeType: details.storeType,
+      customStoreTypeImage: details.storeType === "other" ? (details.customStoreTypeImage ?? null) : null,
     };
     setOwnerStore(updatedStore);
     setOwnerStores((stores) =>

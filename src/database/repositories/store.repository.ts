@@ -14,6 +14,7 @@ export type OwnerStoreRecord = {
   storeId: string;
   storeName: string;
   storeType: StoreSchema["storeType"];
+  customStoreTypeImage?: StoreSchema["customStoreTypeImage"] | null;
 };
 
 export type StoreDetailsRow = OwnerStoreRecord & {
@@ -58,7 +59,8 @@ const ownerStoresQuery = `
     businesses.name AS ownerName,
     stores.id AS storeId,
     stores.name AS storeName,
-    stores.store_type AS storeType
+    stores.store_type AS storeType,
+    stores.custom_store_type_image AS customStoreTypeImage
   FROM businesses
   INNER JOIN stores ON stores.business_id = businesses.id
   WHERE stores.status = 'active'
@@ -75,6 +77,7 @@ const storeDetailsQuery = `
     stores.code AS code,
     stores.store_type AS storeType,
     stores.custom_store_type AS customStoreType,
+    stores.custom_store_type_image AS customStoreTypeImage,
     stores.currency_mode AS currencyMode,
     stores.currency_code AS currencyCode,
     stores.custom_currency_name AS customCurrencyName,
@@ -102,6 +105,7 @@ const insertStoreQuery = `
     code,
     store_type,
     custom_store_type,
+    custom_store_type_image,
     currency_mode,
     currency_code,
     custom_currency_name,
@@ -117,7 +121,7 @@ const insertStoreQuery = `
     status,
     created_at,
     updated_at
-  ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 `;
 
 export async function findOwnerStore(db: StoreRepositoryDatabase) {
@@ -200,6 +204,7 @@ export async function insertStore(
     store.code ?? null,
     store.storeType,
     store.storeType === "other" ? (store.customStoreType ?? null) : null,
+    store.storeType === "other" ? (store.customStoreTypeImage ?? null) : null,
     store.currencyMode,
     store.currencyMode === "iso" ? store.currencyCode : null,
     store.currencyMode === "custom" ? (store.customCurrencyName ?? null) : null,
@@ -227,7 +232,7 @@ export async function updateStore(
 ) {
   const result = await db.runAsync(
     `UPDATE stores SET
-      name = ?, code = ?, store_type = ?, custom_store_type = ?,
+      name = ?, code = ?, store_type = ?, custom_store_type = ?, custom_store_type_image = ?,
       currency_mode = ?, currency_code = ?, custom_currency_name = ?,
       custom_currency_symbol = ?, currency_decimal_places = ?,
       address_line_1 = ?, address_line_2 = ?, barangay = ?, city = ?,
@@ -237,6 +242,7 @@ export async function updateStore(
     store.code ?? null,
     store.storeType,
     store.storeType === "other" ? (store.customStoreType ?? null) : null,
+    store.storeType === "other" ? (store.customStoreTypeImage ?? null) : null,
     store.currencyMode,
     store.currencyMode === "iso" ? store.currencyCode : null,
     store.currencyMode === "custom" ? (store.customCurrencyName ?? null) : null,

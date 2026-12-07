@@ -64,6 +64,7 @@ async function createStoreRecord(
     storeId,
     storeName: store.name,
     storeType: store.storeType,
+    customStoreTypeImage: store.storeType === "other" ? (store.customStoreTypeImage ?? null) : null,
   } satisfies OwnerStore;
 }
 
@@ -127,6 +128,7 @@ export async function getOwnerStoreDetails(
     code: row.code ?? undefined,
     storeType: row.storeType,
     customStoreType: row.customStoreType ?? undefined,
+    customStoreTypeImage: row.customStoreTypeImage ?? undefined,
     currencyMode: row.currencyMode,
     currencyCode: row.currencyCode ?? undefined,
     customCurrencyName: row.customCurrencyName ?? undefined,
