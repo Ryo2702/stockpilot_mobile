@@ -22,10 +22,12 @@ jest.mock("expo-local-authentication", () => ({
 import {
   getAppPin,
   getAppSecuritySettings,
+  getTutorialCompleted,
   resetAppSecurity,
   saveAppRememberPin,
   saveAppPin,
   saveAppSecurityRecovery,
+  saveTutorialCompleted,
   verifyAppSecurityRecovery,
 } from "./settings.service";
 
@@ -141,3 +143,14 @@ describe("security recovery", () => {
 });
 import { describe, expect, it, jest } from "@jest/globals";
 import type { SQLiteDatabase } from "expo-sqlite";
+
+describe("tutorial", () => {
+  it("is not completed until finished or skipped", async () => {
+    const { database } = createSettingsDatabase();
+    const settingsDatabase = database as unknown as SQLiteDatabase;
+
+    await expect(getTutorialCompleted(settingsDatabase)).resolves.toBe(false);
+    await saveTutorialCompleted(settingsDatabase);
+    await expect(getTutorialCompleted(settingsDatabase)).resolves.toBe(true);
+  });
+});

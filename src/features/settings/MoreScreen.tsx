@@ -1,4 +1,4 @@
-import { Database, Download, House, Info, Settings, Upload } from "lucide-react-native";
+import { BookOpen, Database, Download, House, Info, Settings, Upload } from "lucide-react-native";
 import { useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -26,6 +26,7 @@ type MoreScreenProps = {
   onNavigate: (key: BottomNavKey) => void;
   onPinChanged: (pin: string) => void;
   onSecuritySettingsChanged: (settings: AppSecuritySettings) => void;
+  onOpenTutorial: () => void;
   onExit: () => void;
 };
 
@@ -87,6 +88,12 @@ export default function MoreScreen(props: MoreScreenProps) {
             />
           </SettingsGroup>
           <SettingsGroup label="Application">
+            <SettingsRow
+              icon={BookOpen}
+              title="How to Use StockPilot"
+              description="Step-by-step tutorial of every feature"
+              onPress={props.onOpenTutorial}
+            />
             <SettingsRow
               icon={Info}
               title="About StockPilot"

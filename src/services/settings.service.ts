@@ -194,6 +194,15 @@ export async function saveActiveStoreSelection(
   }
 }
 
+/** Whether the "How to use StockPilot" tutorial was finished or skipped on this device. */
+export async function getTutorialCompleted(db: SettingsDatabase) {
+  return (await readSetting(db, "tutorial_completed")) === true;
+}
+
+export async function saveTutorialCompleted(db: SettingsDatabase, completed = true) {
+  await writeSetting(db, "tutorial_completed", completed);
+}
+
 export async function getAppPin(db: SettingsDatabase): Promise<string | null> {
   const value = await canUseSecureStore()
     ? await SecureStore.getItemAsync(APP_PIN_KEY)

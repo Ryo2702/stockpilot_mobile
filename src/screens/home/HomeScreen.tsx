@@ -4,6 +4,7 @@ import { Animated, Easing, Platform } from "react-native";
 
 import PinScreen from "@/components/auth/PinScreen";
 import StoreSwitchModal from "@/components/store/StoreSwitchModal";
+import { TutorialModal } from "@/components/tutorial/TutorialModal";
 import type { BottomNavKey } from "@/components/ui/BottomNavigation";
 import useAsyncEffect from "@/hooks/useAsyncEffect";
 import {
@@ -19,11 +20,13 @@ import {
   getAppPin,
   getAppSecuritySettings,
   getActiveStoreSelection,
+  getTutorialCompleted,
   hasFingerprintAvailable,
   saveAppPin,
   saveAppRememberPin,
   saveAppSecurityRecovery,
   saveActiveStoreSelection,
+  saveTutorialCompleted,
   resetAppSecurity,
   verifyAppSecurityRecovery,
   type AppSecuritySettings,
@@ -73,6 +76,9 @@ export default function HomeScreen() {
   const [isSwitching, setIsSwitching] = useState(false);
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  // null until loaded; the tutorial opens once for anyone who hasn't finished or skipped it.
+  const [tutorialCompleted, setTutorialCompleted] = useState<boolean | null>(null);
+  const [tutorialOpen, setTutorialOpen] = useState(false);
   const sectionTransition = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
@@ -94,8 +100,14 @@ export default function HomeScreen() {
     setLoading(true);
     setError(false);
 
-    Promise.all([getOwnerStores(db), getAppPin(db), getAppSecuritySettings(db), hasFingerprintAvailable()])
-      .then(async ([stores, pin, nextSecuritySettings, nextFingerprintAvailable]) => {
+    Promise.all([
+      getOwnerStores(db),
+      getAppPin(db),
+      getAppSecuritySettings(db),
+      hasFingerprintAvailable(),
+      getTutorialCompleted(db).catch(() => true),
+    ])
+      .then(async ([stores, pin, nextSecuritySettings, nextFingerprintAvailable, nextTutorialCompleted]) => {
         const selection = await getActiveStoreSelection(db).catch(() => null);
         const selectedStore = stores.find(
           (store) => store.businessId === selection?.businessId && store.storeId === selection.storeId,
@@ -106,6 +118,7 @@ export default function HomeScreen() {
           setStoredPin(pin);
           setSecuritySettings(nextSecuritySettings);
           setFingerprintAvailable(nextFingerprintAvailable);
+          setTutorialCompleted(nextTutorialCompleted);
           setAuthState(pin ? "locked" : stores.length ? "setup" : "unlocked");
         }
       })
@@ -116,6 +129,18 @@ export default function HomeScreen() {
         if (isActive()) setLoading(false);
       });
   }, [attempt, db]);
+
+  const inApp = authState === "unlocked" && Boolean(ownerStore) && !showOnboarding;
+  useEffect(() => {
+    if (inApp && tutorialCompleted === false) setTutorialOpen(true);
+  }, [inApp, tutorialCompleted]);
+
+  const closeTutorial = () => {
+    setTutorialOpen(false);
+    if (tutorialCompleted) return;
+    setTutorialCompleted(true);
+    void saveTutorialCompleted(db).catch(() => undefined);
+  };
 
   const switchStore = async (target: OwnerStore) => {
     const isSwitch =
@@ -356,6 +381,7 @@ export default function HomeScreen() {
         onNavigate={navigate}
         onPinChanged={setStoredPin}
         onSecuritySettingsChanged={setSecuritySettings}
+        onOpenTutorial={() => setTutorialOpen(true)}
         onExit={() => {
           setShowOnboarding(true);
           setActiveSection("dashboard");
@@ -431,6 +457,7 @@ export default function HomeScreen() {
         <Suspense fallback={<LoadingScreen />}>{screen}</Suspense>
       </Animated.View>
       <StoreSwitchModal visible={isSwitching} />
+      <TutorialModal visible={tutorialOpen && inApp} onClose={closeTutorial} />
     </>
   );
 }
