@@ -1,6 +1,6 @@
 import { useSQLiteContext } from "expo-sqlite";
 import { useEffect, useRef, useState } from "react";
-import { Animated, Easing, Platform, ScrollView } from "react-native";
+import { Animated, BackHandler, Easing, Platform, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import PinScreen from "@/components/auth/PinScreen";
@@ -75,6 +75,16 @@ function FirstRunOnboarding({ onComplete, onSavePin }: Pick<OnboardingScreenProp
 
   const advance = () => setStep((currentStep) => Math.min(currentStep + 1, 4));
   const back = () => setStep((currentStep) => Math.max(currentStep - 1, 0));
+
+  // Hardware back returns to the previous step; on the first step the root asks to exit.
+  useEffect(() => {
+    if (step === 0) return;
+    const backPress = BackHandler.addEventListener("hardwareBackPress", () => {
+      setStep((currentStep) => Math.max(currentStep - 1, 0));
+      return true;
+    });
+    return () => backPress.remove();
+  }, [step]);
   const continueWithOwnerName = () => {
     const result = ownerNameSchema.safeParse(ownerName);
 

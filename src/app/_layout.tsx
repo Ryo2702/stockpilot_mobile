@@ -1,11 +1,12 @@
 import { Suspense, useEffect, useState } from "react";
 import { useFonts } from "expo-font";
-import { Stack } from "expo-router";
+import { router, Stack } from "expo-router";
 import { SQLiteProvider } from "expo-sqlite";
 import { BackHandler, Platform, Text, View } from "react-native";
 
 import { migrate } from "@/database/migrate";
 import { addAppEventListener, APP_EVENT_KEYS } from "@/services/event-tracking.service";
+import { confirmExitApp } from "@/utils/confirmExitApp";
 import { colors as defaultColors, ThemeProvider, typography } from "@/theme";
 import { appFonts } from "@/theme/fonts";
 import { useTheme } from "@/theme/ThemeProvider";
@@ -77,10 +78,20 @@ function RootContent() {
   const { colors } = useTheme();
 
   // Android only: iOS does not allow apps to close themselves.
-  useEffect(
-    () => addAppEventListener(APP_EVENT_KEYS.exitRequested, () => BackHandler.exitApp()),
-    [],
-  );
+  useEffect(() => {
+    const removeExitListener = addAppEventListener(APP_EVENT_KEYS.exitRequested, confirmExitApp);
+    // Screens that handle back themselves register later and run first.
+    const backPress = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (router.canGoBack()) return false;
+      confirmExitApp();
+      return true;
+    });
+
+    return () => {
+      removeExitListener();
+      backPress.remove();
+    };
+  }, []);
 
   return (
     <Stack screenOptions={{
