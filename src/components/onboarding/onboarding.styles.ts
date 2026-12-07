@@ -458,6 +458,11 @@ const createOnboardingStyles = (colors: ThemeColors) => StyleSheet.create({
     flex: 1,
     color: colors.text.secondary,
   },
+  legalLink: {
+    color: colors.primary[700],
+    fontWeight: "600",
+    textDecorationLine: "underline",
+  },
   action: {
     width: "100%",
     minHeight: 52,

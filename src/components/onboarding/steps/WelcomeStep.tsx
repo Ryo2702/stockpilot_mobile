@@ -2,8 +2,9 @@ import { Check } from "lucide-react-native";
 import { useState } from "react";
 import { Image, Pressable, Text, View } from "react-native";
 
+import { LegalDocumentModal } from "@/components/legal/LegalDocumentModal";
 import { Button } from "@/components/ui/Button";
-import { onboardingLegalNotice } from "@/data/legal.data";
+import { legalPages, type LegalPage } from "@/data/legal.data";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { mascotImage } from "../onboarding.data";
@@ -16,6 +17,8 @@ export default function WelcomeStep({ ownerName, onAdvance }: WelcomeStepProps) 
   const { colors } = useTheme();
   const styles = useOnboardingStyles();
   const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [openLegalPage, setOpenLegalPage] = useState<LegalPage | null>(null);
+  const toggleTerms = () => setAcceptedTerms((current) => !current);
 
   return (
     <>
@@ -32,18 +35,37 @@ export default function WelcomeStep({ ownerName, onAdvance }: WelcomeStepProps) 
       </View>
 
       <View style={styles.actions}>
-        <Pressable
-          accessibilityRole="checkbox"
-          accessibilityLabel="Agree to the Terms and Conditions and Privacy Policy"
-          accessibilityState={{ checked: acceptedTerms }}
-          onPress={() => setAcceptedTerms((current) => !current)}
-          style={styles.legalConsent}
-        >
-          <View style={[styles.checkbox, acceptedTerms && styles.checkboxSelected]}>
+        <View style={styles.legalConsent}>
+          <Pressable
+            accessibilityRole="checkbox"
+            accessibilityLabel="Agree to the Terms and Conditions and Privacy Policy"
+            accessibilityState={{ checked: acceptedTerms }}
+            hitSlop={12}
+            onPress={toggleTerms}
+            style={[styles.checkbox, acceptedTerms && styles.checkboxSelected]}
+          >
             {acceptedTerms ? <Check color={colors.text.onPrimary} size={15} strokeWidth={3} /> : null}
-          </View>
-          <Text style={styles.legalText}>{onboardingLegalNotice}</Text>
-        </Pressable>
+          </Pressable>
+          <Text style={styles.legalText} onPress={toggleTerms}>
+            I have read and agree to the{" "}
+            <Text
+              accessibilityRole="link"
+              onPress={() => setOpenLegalPage("terms")}
+              style={styles.legalLink}
+            >
+              {legalPages.terms.title}
+            </Text>
+            {" "}and{" "}
+            <Text
+              accessibilityRole="link"
+              onPress={() => setOpenLegalPage("privacy")}
+              style={styles.legalLink}
+            >
+              {legalPages.privacy.title}
+            </Text>
+            .
+          </Text>
+        </View>
         <Button
           title="Get Started"
           size="lg"
@@ -52,6 +74,8 @@ export default function WelcomeStep({ ownerName, onAdvance }: WelcomeStepProps) 
           style={styles.action}
         />
       </View>
+
+      <LegalDocumentModal page={openLegalPage} onClose={() => setOpenLegalPage(null)} />
     </>
   );
 }

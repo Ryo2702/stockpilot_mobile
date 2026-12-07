@@ -99,6 +99,3 @@ export const legalPages: Record<LegalPage, {
     ],
   },
 };
-
-export const onboardingLegalNotice =
-  "By continuing, you agree to the Terms & Conditions and Privacy Policy.";
