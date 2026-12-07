@@ -65,7 +65,7 @@ export const storeTypeOptions: Array<{
   { value: "food_beverage", label: "Food & beverage", image: require("../../../assets/images/stockpilot/store-types/11_food_and_beverage.png") },
   { value: "wholesale", label: "Wholesale", image: require("../../../assets/images/stockpilot/store-types/12_wholesale.png") },
   { value: "warehouse", label: "Warehouse", image: require("../../../assets/images/stockpilot/store-types/13_warehouse.png") },
-  { value: "other", label: "Other", image: require("../../../assets/images/stockpilot/store-types/14_other.png") },
+  { value: "other", label: "Add your own", image: require("../../../assets/images/stockpilot/store-types/14_other.png") },
 ];
 
 export const currencyModeOptions: Array<{

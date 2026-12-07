@@ -95,7 +95,7 @@ export const storeTypeOptions: Array<{
   { value: "food_beverage", label: "Food & beverage" },
   { value: "wholesale", label: "Wholesale" },
   { value: "warehouse", label: "Warehouse" },
-  { value: "other", label: "Other" },
+  { value: "other", label: "Add your own" },
 ];
 
 export const decimalPlaceOptions = [0, 1, 2, 3, 4];

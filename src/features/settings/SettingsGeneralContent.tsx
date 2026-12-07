@@ -291,7 +291,7 @@ export function StorePreferencesContent({ settings }: SettingsProps) {
         <SettingsRow
           icon={Store}
           title="Store Type"
-          value={getStoreTypeLabel(storeDetails.storeType)}
+          value={getStoreTypeLabel(storeDetails.storeType, storeDetails.customStoreType)}
           onPress={() => setPage("store-type")}
         />
         <SettingsRow
@@ -350,7 +350,7 @@ export function StoreTypeContent({ settings }: SettingsProps) {
   return (
     <View style={styles.form}>
       <Text style={styles.infoText}>
-        Choose a store type already supported by StockPilot.
+        Pick the type that fits your store, or choose \"Add your own\" to name it yourself.
       </Text>
       <SettingsGroup label="Store Type">
         {storeTypeOptions.map((option) => (
@@ -367,7 +367,11 @@ export function StoreTypeContent({ settings }: SettingsProps) {
             ]}
           >
             <Store color={colors.text.muted} size={20} strokeWidth={1.8} />
-            <Text style={styles.radioLabel}>{option.label}</Text>
+            <Text style={styles.radioLabel}>
+              {option.value === "other" && storeForm.storeType === "other" && storeForm.customStoreType?.trim()
+                ? storeForm.customStoreType.trim()
+                : option.label}
+            </Text>
             <View
               style={[
                 styles.radio,
@@ -387,7 +391,8 @@ export function StoreTypeContent({ settings }: SettingsProps) {
       </SettingsGroup>
       {storeForm.storeType === "other" ? (
         <Field
-          label="Describe your store type"
+          label="Store type name"
+          placeholder="e.g. Bakery, Sari-sari store, Pet shop"
           value={storeForm.customStoreType ?? ""}
           onChangeText={(value) => updateStoreField("customStoreType", value)}
           error={storeErrors.customStoreType}

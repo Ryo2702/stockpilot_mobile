@@ -126,7 +126,9 @@ export function StoreTypeSection({
             >
               <Image accessible={false} source={image} resizeMode="contain" style={styles.compactStoreTypeImage} />
               <Text numberOfLines={2} style={[styles.compactStoreTypeLabel, selected && styles.compactStoreTypeLabelSelected]}>
-                {label}
+                {value === "other" && selected && storeForm.customStoreType?.trim()
+                  ? storeForm.customStoreType.trim()
+                  : label}
               </Text>
               {selected ? (
                 <View style={styles.compactStoreTypeCheck}>
@@ -139,13 +141,13 @@ export function StoreTypeSection({
       </ScrollView>
       {storeForm.storeType === "other" ? (
         <TextField
-          accessibilityLabel="Custom store type"
+          accessibilityLabel="Store type name"
           autoCapitalize="words"
           autoCorrect={false}
           error={storeErrors.customStoreType}
-          label="Custom store type"
+          label="Store type name"
           onChangeText={(value) => onStoreFieldChange("customStoreType", value)}
-          placeholder="Describe your store type"
+          placeholder="e.g. Bakery, Sari-sari store, Pet shop"
           value={storeForm.customStoreType ?? ""}
         />
       ) : null}

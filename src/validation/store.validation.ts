@@ -76,7 +76,7 @@ export const storeSchema = z
       context.addIssue({
         code: "custom",
         path: ["customStoreType"],
-        message: "Describe your store type.",
+        message: "Enter a name for your store type.",
       });
     }
 

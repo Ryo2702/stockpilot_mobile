@@ -90,9 +90,11 @@ export function getUnitLabel(value: string) {
   );
 }
 
-export function getStoreTypeLabel(value?: string) {
+export function getStoreTypeLabel(value?: string, customStoreType?: string | null) {
+  const customName = customStoreType?.trim();
+  if (value === "other") return customName || "Custom";
   return (
-    storeTypeOptions.find((option) => option.value === value)?.label ?? "Other"
+    storeTypeOptions.find((option) => option.value === value)?.label ?? customName ?? "Custom"
   );
 }
 
