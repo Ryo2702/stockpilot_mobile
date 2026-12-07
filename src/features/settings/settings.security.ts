@@ -5,6 +5,7 @@ import {
   createSecurityQuestionDrafts,
   toSecurityRecoveryAnswers,
 } from "@/components/auth/SecurityQuestionFields";
+import { maxSecurityRecoveryQuestions } from "@/data/security-questions";
 import useAsyncEffect from "@/hooks/useAsyncEffect";
 import {
   getAppPin,
@@ -124,7 +125,7 @@ export default function useSettingsSecurity({
     }
     const answers = toSecurityRecoveryAnswers(recoveryDrafts);
     if (!answers) {
-      setRecoveryError("Choose and answer all five different questions.");
+      setRecoveryError("Choose and answer 2 or 3 different questions.");
       return;
     }
 
@@ -191,7 +192,10 @@ export default function useSettingsSecurity({
     setRecoveryCurrentPin("");
     setRecoveryDrafts(
       createSecurityQuestionDrafts(
-        securitySettings.recoveryQuestions.map(({ questionId }) => questionId),
+        // Older setups saved 5; keep the first 3 so the edit can be saved.
+        securitySettings.recoveryQuestions
+          .slice(0, maxSecurityRecoveryQuestions)
+          .map(({ questionId }) => questionId),
       ),
     );
     setRecoveryError("");

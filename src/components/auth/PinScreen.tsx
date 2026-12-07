@@ -9,6 +9,7 @@ import {
   toSecurityRecoveryAnswers,
 } from "@/components/auth/SecurityQuestionFields";
 import { Button } from "@/components/ui/Button";
+import { minSecurityRecoveryQuestions } from "@/data/security-questions";
 import type { SecurityRecoveryAnswer, SecurityRecoveryQuestion } from "@/services/settings.service";
 import { control, radii, spacing, typography, useTheme, useThemeStyles } from "@/theme";
 import type { ThemeColors } from "@/theme/tokens";
@@ -98,7 +99,7 @@ export default function PinScreen({
   const submitRecovery = async () => {
     const answers = toSecurityRecoveryAnswers(recoveryDrafts);
     if (!answers) {
-      setError("Choose and answer all five security questions.");
+      setError("Choose and answer every security question.");
       return;
     }
 
@@ -161,9 +162,9 @@ export default function PinScreen({
           ? "Create your PIN"
           : "Enter your PIN";
   const subtitle = stage === "setup-recovery"
-    ? "Choose five different questions and private answers. You'll need all five if you forget your PIN."
+    ? "Choose 2 or 3 different questions and private answers. You'll need them if you forget your PIN."
     : stage === "recover"
-      ? "Answer all five recovery questions to create a new PIN."
+      ? "Answer your recovery questions to create a new PIN."
       : stage === "reset"
         ? "Choose a new 4–6 digit PIN to protect StockPilot."
         : isSetup
@@ -277,7 +278,7 @@ export default function PinScreen({
                     style={styles.button}
                   />
                 ) : null}
-                {mode === "unlock" && stage === "pin" && recoveryQuestions.length === 5 ? (
+                {mode === "unlock" && stage === "pin" && recoveryQuestions.length >= minSecurityRecoveryQuestions ? (
                   <Button title="Forgot PIN?" variant="ghost" disabled={saving} onPress={beginRecovery} />
                 ) : null}
                 {stage === "reset" ? <Button title="Back to recovery questions" variant="ghost" disabled={saving} onPress={beginRecovery} /> : null}

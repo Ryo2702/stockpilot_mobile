@@ -3,6 +3,7 @@ import { ActivityIndicator, Text, View } from "react-native";
 
 import { SecurityQuestionFields } from "@/components/auth/SecurityQuestionFields";
 import { Button } from "@/components/ui/Button";
+import { minSecurityRecoveryQuestions } from "@/data/security-questions";
 import { useTheme, useThemeStyles } from "@/theme/ThemeProvider";
 
 import type { SettingsController } from "./settings.controller";
@@ -121,10 +122,10 @@ export function SecurityContent({ settings }: Props) {
                 icon={KeyRound}
                 title="Recovery Questions"
                 description={
-                  (securitySettings?.recoveryQuestions.length === 5
-                    ? "5 questions set"
+                  ((securitySettings?.recoveryQuestions.length ?? 0) >= minSecurityRecoveryQuestions
+                    ? `${securitySettings?.recoveryQuestions.length} questions set`
                     : "Set up") +
-                  " · Answer five questions if you forget your PIN"
+                  " · Answer them if you forget your PIN"
                 }
                 onPress={openRecoveryQuestions}
               />
@@ -133,7 +134,7 @@ export function SecurityContent({ settings }: Props) {
         ) : (
           <View style={styles.infoNote}>
             <Text style={styles.infoText}>
-              After creating a PIN, choose five recovery questions so you can
+              After creating a PIN, choose 2 or 3 recovery questions so you can
               reset it safely.
             </Text>
           </View>
@@ -176,8 +177,8 @@ export function SecurityQuestionsContent({ settings }: Props) {
     ) : (
       <View style={styles.form}>
         <Text style={styles.infoText}>
-          Choose five different questions and answers. StockPilot will ask for
-          all five before allowing a PIN reset.
+          Choose 2 or 3 different questions and answers. StockPilot will ask
+          for all of them before allowing a PIN reset.
         </Text>
         <Field
           label="Current PIN"

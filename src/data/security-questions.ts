@@ -1,4 +1,6 @@
-export const securityRecoveryQuestionCount = 5;
+/** Owners pick 2 or 3 recovery questions. */
+export const minSecurityRecoveryQuestions = 2;
+export const maxSecurityRecoveryQuestions = 3;
 
 export const securityQuestionOptions = [
   { id: "favorite-food", label: "What food did you enjoy most growing up?" },

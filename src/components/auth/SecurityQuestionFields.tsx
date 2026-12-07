@@ -1,10 +1,11 @@
-import { Check, ChevronDown } from "lucide-react-native";
+import { Check, ChevronDown, Plus, X } from "lucide-react-native";
 import { useState } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
 import {
+  maxSecurityRecoveryQuestions,
+  minSecurityRecoveryQuestions,
   securityQuestionOptions,
-  securityRecoveryQuestionCount,
   type SecurityQuestionId,
 } from "@/data/security-questions";
 import { Button } from "@/components/ui/Button";
@@ -16,15 +17,17 @@ export type SecurityQuestionDraft = {
   answer: string;
 };
 
+/** One draft per given question, or the minimum number of empty drafts. */
 export function createSecurityQuestionDrafts(questionIds: readonly SecurityQuestionId[] = []): SecurityQuestionDraft[] {
-  return Array.from({ length: securityRecoveryQuestionCount }, (_, index): SecurityQuestionDraft => ({
+  const length = Math.max(questionIds.length, minSecurityRecoveryQuestions);
+  return Array.from({ length }, (_, index): SecurityQuestionDraft => ({
     questionId: questionIds[index] ?? null,
     answer: "",
   }));
 }
 
 export function toSecurityRecoveryAnswers(drafts: SecurityQuestionDraft[]) {
-  if (drafts.length !== securityRecoveryQuestionCount || drafts.some(({ questionId, answer }) => !questionId || answer.trim().length < 2)) {
+  if (drafts.length < minSecurityRecoveryQuestions || drafts.some(({ questionId, answer }) => !questionId || answer.trim().length < 2)) {
     return null;
   }
   return drafts.map(({ questionId, answer }) => ({ questionId: questionId!, answer }));
@@ -53,12 +56,27 @@ export function SecurityQuestionFields({
   return (
     <View style={styles.fields}>
       {drafts.map((draft, index) => {
+        const removable = !questionsLocked && index >= minSecurityRecoveryQuestions;
         const label = draft.questionId
           ? securityQuestionOptions.find((question) => question.id === draft.questionId)?.label
           : undefined;
         return (
           <View key={index} style={styles.field}>
-            <Text style={styles.label}>Question {index + 1}</Text>
+            <View style={styles.labelRow}>
+              <Text style={styles.label}>Question {index + 1}</Text>
+              {removable ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Remove question ${index + 1}`}
+                  hitSlop={8}
+                  onPress={() => onChange(drafts.filter((_, current) => current !== index))}
+                  style={({ pressed }) => [styles.inlineAction, pressed && styles.pressed]}
+                >
+                  <X color={colors.text.muted} size={16} />
+                  <Text style={styles.inlineActionText}>Remove</Text>
+                </Pressable>
+              ) : null}
+            </View>
             {questionsLocked ? (
               <View style={styles.questionReadOnly}>
                 <Text style={styles.questionText}>{label}</Text>
@@ -90,6 +108,15 @@ export function SecurityQuestionFields({
           </View>
         );
       })}
+
+      {!questionsLocked && drafts.length < maxSecurityRecoveryQuestions ? (
+        <Button
+          title="Add a third question (optional)"
+          icon={Plus}
+          variant="secondary"
+          onPress={() => onChange([...drafts, { questionId: null, answer: "" }])}
+        />
+      ) : null}
 
       <Modal
         animationType="fade"
@@ -137,6 +164,9 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   fields: { gap: spacing[4] },
   field: { gap: spacing[2] },
   label: { ...typography.label, color: colors.text.primary },
+  labelRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  inlineAction: { flexDirection: "row", alignItems: "center", gap: spacing[1] },
+  inlineActionText: { ...typography.label, color: colors.text.muted },
   questionSelect: {
     minHeight: control.lg,
     flexDirection: "row",

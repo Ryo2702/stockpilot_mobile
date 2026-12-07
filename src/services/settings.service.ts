@@ -4,7 +4,12 @@ import * as SecureStore from "expo-secure-store";
 import type { SQLiteDatabase } from "expo-sqlite";
 import { Platform } from "react-native";
 
-import { securityQuestionById, type SecurityQuestionId } from "@/data/security-questions";
+import {
+  maxSecurityRecoveryQuestions,
+  minSecurityRecoveryQuestions,
+  securityQuestionById,
+  type SecurityQuestionId,
+} from "@/data/security-questions";
 import { isValidPin } from "@/validation/pin.validation";
 
 type SettingsDatabase = Pick<SQLiteDatabase, "getFirstAsync" | "runAsync">;
@@ -20,7 +25,6 @@ export type AppSecuritySettings = {
 };
 const APP_PIN_KEY = "stockpilot.app.pin";
 const APP_SECURITY_KEY = "stockpilot.app.security";
-const SECURITY_QUESTION_COUNT = 5;
 
 type StoredSecurityQuestion = {
   questionId: SecurityQuestionId;
@@ -119,14 +123,23 @@ async function saveStoredSecuritySettings(db: SettingsDatabase, settings: Stored
   await writeSetting(db, "app_security", settings);
 }
 
-function validateRecoveryAnswers(answers: SecurityRecoveryAnswer[]) {
-  if (answers.length !== SECURITY_QUESTION_COUNT) {
-    throw new Error(`Choose and answer all ${SECURITY_QUESTION_COUNT} security questions.`);
+/** Setup needs 2–3 questions; recovery passes the saved count (older setups saved 5). */
+function validateRecoveryAnswers(
+  answers: SecurityRecoveryAnswer[],
+  expectedCount?: number,
+) {
+  const countOk = expectedCount === undefined
+    ? answers.length >= minSecurityRecoveryQuestions && answers.length <= maxSecurityRecoveryQuestions
+    : answers.length === expectedCount;
+  if (!countOk) {
+    throw new Error(
+      `Choose and answer ${minSecurityRecoveryQuestions} or ${maxSecurityRecoveryQuestions} security questions.`,
+    );
   }
   const ids = new Set<string>();
   for (const { questionId, answer } of answers) {
     if (!securityQuestionById.has(questionId) || ids.has(questionId) || normalizeRecoveryAnswer(answer).length < 2) {
-      throw new Error("Choose five different questions and provide each answer.");
+      throw new Error("Choose different questions and provide each answer.");
     }
     ids.add(questionId);
   }
@@ -249,9 +262,9 @@ export async function verifyAppSecurityRecovery(
   answers: SecurityRecoveryAnswer[],
 ) {
   const settings = await readStoredSecuritySettings(db);
-  if (settings.recoveryQuestions.length !== SECURITY_QUESTION_COUNT) return false;
+  if (settings.recoveryQuestions.length < minSecurityRecoveryQuestions) return false;
   try {
-    validateRecoveryAnswers(answers);
+    validateRecoveryAnswers(answers, settings.recoveryQuestions.length);
   } catch {
     return false;
   }
